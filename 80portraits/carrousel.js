@@ -1,9 +1,11 @@
 /*
- * Carrousel des portraits - remplace les animations Flash bando*.swf.
+ * Carrousel des portraits et des carnets - remplace les animations Flash
+ * bando*.swf des dossiers 80portraits et carnets.
  *
  * Dans la page :
  *   <div class="carrousel" data-fiches="13 34 2 39"></div>
- * data-fiches donne les numeros de fiche, dans l'ordre d'affichage.
+ *   <div class="carrousel" data-carnets="1 2 3 4"></div>
+ * Les numeros de fiche ou de carnet sont donnes dans l'ordre d'affichage.
  * Ajouter data-liens="non" pour des vignettes non cliquables.
  *
  * Comme dans l'original, la bande suit la souris : plus on s'eloigne du
@@ -90,9 +92,142 @@
     75: ["Carlo", "Petrini"]
   };
 
+  // Numero de carnet : lignes affichees au survol.
+  // index1 et index2 renvoient vers les pages de carnets precedentes.
+  var CARNETS = {
+    1: ["1 Départ"],
+    2: ["2 Pique", "Nique"],
+    3: ["3 Champs", "de Mars"],
+    4: ["4", "Luxembourg"],
+    5: ["5 Belgique"],
+    6: ["6 Delft", "Hollande"],
+    7: ["7 Amsterdam", "Hollande"],
+    8: ["8", "Danemark"],
+    9: ["9 Suède"],
+    10: ["10 Norvège"],
+    11: ["11", "Allemagne"],
+    12: ["12", "Cul du Bois"],
+    13: ["13", "Slovénie"],
+    14: ["14", "Croatie 1/2"],
+    15: ["15", "Croatie 2/2"],
+    16: ["16", "Serbie"],
+    17: ["17", "Bulgarie"],
+    18: ["18", "Istanbul"],
+    19: ["19", "Istanbul", "Portraits"],
+    20: ["20", "Cappadoce"],
+    21: ["21", "Côte Turque"],
+    22: ["22", "Ephèse et", "Pamukkale"],
+    23: ["23", "Spécial", "Cocotte"],
+    24: ["24", "Inde", "du Nord"],
+    25: ["25", "Inde", "Portraits"],
+    26: ["26", "Inde", "Rajasthan"],
+    27: ["27", "Roland", "kidnapé..."],
+    28: ["28", "Bombay"],
+    29: ["29", "Inde", "Goa"],
+    30: ["30", "Roland", "à la Plage"],
+    31: ["31", "Madurai", "Kerala"],
+    32: ["32", "Kerala", "Cap Comorin"],
+    33: ["33", "Chennai", "Calcutta"],
+    34: ["34", "Benares"],
+    35: ["35", "Au pays ...", "de Gandhi..."],
+    36: ["36", "Népal", "Katmandu"],
+    37: ["37", "Népal", "Hyend'ja"],
+    38: ["38", "Népal", "Annapurnas"],
+    39: ["39", "Bangladesh", "Dacca"],
+    40: ["40", "Thaïlande"],
+    41: ["41", "Laos", "Vientiane"],
+    42: ["42", "Laos", "Portraits"],
+    43: ["43", "Laos", "Petits riens..."],
+    44: ["44 Laos", "Luang", "Prabang"],
+    45: ["45", "Cambodge", "Angkor"],
+    46: ["46", "Cambodge", "Portraits"],
+    47: ["47", "Cambodge", "Sud"],
+    48: ["48", "Vietnam", "Saigon"],
+    49: ["49", "Vietnam", "Cao Daï"],
+    50: ["50", "Vietnam", "Hoi An Hué"],
+    51: ["51", "Vietnam", "Sapa"],
+    52: ["52", "Chine"],
+    53: ["53", "Japon", "Tokyo"],
+    54: ["54", "Japon", "Portraits"],
+    55: ["55", "USA", "Yosemite"],
+    56: ["56", "USA", "San Francisco"],
+    57: ["57", "USA", "Yellowstone"],
+    58: ["58", "USA", "Washington"],
+    59: ["59", "USA", "New York"],
+    60: ["60", "Canada", "Quebec"],
+    61: ["61", "Canada", "Montreal"],
+    62: ["62", "USA", "Floride"],
+    63: ["63", "Mexique", "Mexico"],
+    64: ["64", "Mexique", "Chiapas"],
+    65: ["65", "Mexique", "Yucatan"],
+    66: ["66", "Venezuela", "Merida"],
+    67: ["67", "Venezuela", "Los Roques"],
+    68: ["68", "Brésil", "Manaus"],
+    69: ["69", "Brésil", "Nordeste"],
+    70: ["70", "Bresil", "Portraits"],
+    71: ["71", "Bresil", "Recette"],
+    72: ["72", "Bresil", "Nordeste"],
+    73: ["73", "Bresil", "Sao Paulo"],
+    74: ["74", "Bresil", "Paraty"],
+    75: ["75", "Bresil", "Rio"],
+    76: ["76", "Bresil", "Sao Paulo"],
+    77: ["77", "Bresil", "Sao Paulo"],
+    78: ["78", "Afrique", "du Sud"],
+    79: ["79", "Afrique", "du Sud"],
+    80: ["80", "Swaziland"],
+    81: ["81", "Afrique", "du Sud"],
+    82: ["82", "Botswana", "Kalahari"],
+    83: ["83", "Zimbabwe", "Bulawayo"],
+    84: ["84", "Zimbabwe", "Masvingo"],
+    85: ["85", "Zimbabwe", "Gutu Nyanga"],
+    86: ["86", "Zambie", "Animaux"],
+    87: ["87", "Zambie", "Chutes Victoria"],
+    88: ["88", "Tanzanie", "Dar Es Salaam"],
+    89: ["89", "Zanzibar", "Portraits"],
+    90: ["90", "Zanzibar", "Côte Est"],
+    91: ["91", "Kenya", "Portraits"],
+    92: ["92", "Kenya", "Watamu"],
+    93: ["93", "Kenya", "Mt Kenya I"],
+    94: ["94", "Kenya", "Mt Kenya II"],
+    95: ["95", "Spéciale", "Roland"],
+    96: ["96 & 97", "Best of", "Photos"],
+    index1: ["(...)", "Anciens", "Carnets"],
+    index2: ["(...)", "Carnets", "Précédents..."]
+  };
+
   // Fichiers qui ne suivent pas la convention de nommage
-  var IMAGES = { 4: 'f4p2p.jpg', 6: 'f6p2p.jpg', 14: 'c14p1p.jpg' };
-  var PAGES = { 1: 'fiche1.html' };
+  var IMAGES_PORTRAITS = { 4: 'f4p2p.jpg', 6: 'f6p2p.jpg', 14: 'c14p1p.jpg' };
+  var PAGES_PORTRAITS = { 1: 'fiche1.html' };
+  var IMAGES_CARNETS = {
+    39: 'imagescarnet39/c39p1P.jpg',
+    62: 'imagescarnet62/f62p1p.jpg',
+    95: 'imagescarnet96/c96p1p.jpg',
+    96: 'imagescarnet3/c3p1p.jpg',
+    index1: 'imagescarnet1/c1p1p.jpg',
+    index2: 'imagescarnet1/c1p1p.jpg'
+  };
+  var PAGES_CARNETS = { index1: 'index1.html', index2: 'index2.html' };
+
+  var SERIES = {
+    'data-fiches': {
+      noms: PORTRAITS,
+      image: function (n) {
+        return 'images_fiches/imagesfiche' + n + '/' +
+          (IMAGES_PORTRAITS[n] || 'f' + n + 'p1p.jpg');
+      },
+      page: function (n) { return PAGES_PORTRAITS[n] || 'fiche' + n + '.htm'; }
+    },
+    'data-carnets': {
+      noms: CARNETS,
+      image: function (n) {
+        return 'images_carnet/' +
+          (IMAGES_CARNETS[n] || 'imagescarnet' + n + '/c' + n + 'p1p.jpg');
+      },
+      page: function (n) { return PAGES_CARNETS[n] || 'carnet' + n + '.htm'; },
+      // Les carnets s'ouvrent dans une petite fenetre, comme a l'origine
+      fenetre: function (n) { return !PAGES_CARNETS[n]; }
+    }
+  };
 
   var PAS = 88;         // largeur d'une vignette (83) + espace (5)
   var VITESSE = 24 / 60; // px/s par px d'ecart au centre (Flash : ecart / 60 a 24 images/s)
@@ -101,19 +236,28 @@
 
   var mouvementReduit = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function creerVignette(numero, avecLien, estCopie) {
-    var lignes = PORTRAITS[numero];
+  function ouvrirFenetre(e) {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var fenetre = window.open(e.currentTarget.href, '',
+      'width=650,height=450,left=0,top=0,scrollbars=yes,resizable=yes');
+    if (fenetre) e.preventDefault(); // sinon le lien s'ouvre dans un onglet
+  }
+
+  function creerVignette(serie, numero, avecLien, estCopie) {
     var vignette = document.createElement(avecLien ? 'a' : 'span');
     vignette.className = 'carrousel-vignette';
     if (avecLien) {
-      vignette.href = PAGES[numero] || 'fiche' + numero + '.htm';
+      vignette.href = serie.page(numero);
+      if (serie.fenetre && serie.fenetre(numero)) {
+        vignette.target = '_blank';
+        vignette.addEventListener('click', ouvrirFenetre);
+      }
       vignette.draggable = false;
       if (estCopie) vignette.tabIndex = -1;
     }
 
     var image = document.createElement('img');
-    image.src = 'images_fiches/imagesfiche' + numero + '/' +
-      (IMAGES[numero] || 'f' + numero + 'p1p.jpg');
+    image.src = serie.image(numero);
     image.width = 83;
     image.height = 60;
     image.alt = '';
@@ -123,15 +267,17 @@
     var nom = document.createElement('span');
     nom.className = 'carrousel-nom';
     var texte = document.createElement('span');
-    texte.textContent = lignes.join('\n');
+    texte.textContent = serie.noms[numero].join('\n');
     nom.appendChild(texte);
     vignette.appendChild(nom);
     return vignette;
   }
 
   function creerCarrousel(racine) {
-    var numeros = racine.getAttribute('data-fiches').split(/\s+/).filter(function (n) {
-      return PORTRAITS[n];
+    var attribut = racine.hasAttribute('data-carnets') ? 'data-carnets' : 'data-fiches';
+    var serie = SERIES[attribut];
+    var numeros = racine.getAttribute(attribut).split(/\s+/).filter(function (n) {
+      return serie.noms[n];
     });
     if (!numeros.length) return null;
 
@@ -153,7 +299,7 @@
       groupe.className = 'carrousel-groupe';
       if (c) groupe.setAttribute('aria-hidden', 'true');
       numeros.forEach(function (n) {
-        groupe.appendChild(creerVignette(n, avecLiens, c > 0));
+        groupe.appendChild(creerVignette(serie, n, avecLiens, c > 0));
       });
       bande.appendChild(groupe);
     }
@@ -218,7 +364,7 @@
 
   function demarrer() {
     var animations = Array.prototype.map
-      .call(document.querySelectorAll('.carrousel[data-fiches]'), creerCarrousel)
+      .call(document.querySelectorAll('.carrousel[data-fiches], .carrousel[data-carnets]'), creerCarrousel)
       .filter(Boolean);
     if (!animations.length) return;
 
